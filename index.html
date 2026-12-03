@@ -1,152 +1,46 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="es-CL">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>TV Regional Magallanes</title>
 <link rel="icon" href="LOGOS/ICON.png">
-
+<link rel="apple-touch-icon" href="LOGOS/ICON.png">
+<script defer src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
-html,body{
-  margin:0;
-  padding:0;
-  width:100%;
-  height:100%;
-  background:black;
-  overflow:hidden;
-  font-family:Arial,Helvetica,sans-serif;
-  color:white;
-}
-
-/* PLAYER */
-video{
-  width:100%;
-  height:100%;
-  background:black;
-  object-fit:contain;
-}
-
-/* RADIO LOGO */
-#audioLogo{
-  position:absolute;
-  inset:0;
-  display:none;
-  align-items:center;
-  justify-content:center;
-}
-#audioLogo img{
-  width:45%;
-  max-width:420px;
-}
-
-/* INFO OVERLAY */
-#infoBox{
-  position:absolute;
-  bottom:20px;
-  left:20px;
-  background:rgba(0,0,0,.7);
-  border-radius:14px;
-  padding:15px 18px;
-  display:flex;
-  align-items:center;
-  gap:14px;
-  opacity:0;
-  transition:.5s;
-}
-#infoBox img{height:60px}
-
-/* CHANNEL LIST */
-#channelList{
-  position:absolute;
-  right:20px;
-  top:50%;
-  transform:translateY(-50%);
-  background:rgba(0,0,0,.7);
-  border-radius:14px;
-  padding:10px;
-  width:280px;
-}
-.channelItem{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:8px;
-  opacity:.5;
-}
-.channelItem.active{
-  opacity:1;
-  background:rgba(255,255,255,.15);
-  border-radius:10px;
-}
-.channelItem img{height:38px}
-
-/* WELCOME */
-#welcome{
-  position:absolute;
-  inset:0;
-  background:rgba(0,0,0,.85);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-#welcomeBox{
-  background:rgba(0,0,0,.9);
-  border-radius:16px;
-  padding:26px;
-  max-width:620px;
-  text-align:center;
-}
-#welcomeBox img{width:80px}
-button{
-  margin-top:15px;
-  padding:10px 30px;
-  font-size:16px;
-  border:none;
-  border-radius:8px;
-}
+:root{--row:9vh;--guide-width:29vw;--safe:3vw;--bottom:4vh;--row:clamp(42px,9vh,105px);--guide-width:clamp(240px,29vw,590px);--glass:rgba(10,12,16,.83);--line:rgba(255,255,255,.13);--accent:#a9dff7;--ease:cubic-bezier(.2,.75,.25,1);--text:#f7f8fa}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none}body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{outline:3px solid #b8e6ff;outline-offset:3px}button:focus{outline-color:#b8e6ff}button:disabled{cursor:default}img{display:block;object-fit:contain}#app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;background:#000;overflow:hidden;touch-action:none}#app.idle,#app.idle *{cursor:none!important}#stage,#mediaHost,#radioArt{position:absolute;inset:0;width:100%;height:100%;background:#000}#mediaHost video{width:100%;height:100%;object-fit:contain;display:block;background:#000}#mediaHost audio{display:none}#radioArt{display:none;object-fit:contain;pointer-events:none}#radioArt.visible{display:block;animation:artIn .5s var(--ease) both}@keyframes artIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+.glass{background:var(--glass);border:1px solid var(--line);box-shadow:0 12px 38px rgba(0,0,0,.38);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.overlay{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .65s var(--ease),transform .65s var(--ease),visibility 0s .65s}.overlay.show{opacity:1;visibility:visible;transition:opacity .32s var(--ease),transform .4s var(--ease),visibility 0s}.overlay.show.interactive{pointer-events:auto}
+#channelInfo{position:absolute;z-index:5;left:var(--safe);bottom:var(--bottom);left:max(var(--safe),env(safe-area-inset-left));bottom:max(var(--bottom),env(safe-area-inset-bottom));display:flex;align-items:center;gap:clamp(10px,1.25vw,24px);padding:clamp(12px,1.4vw,28px);max-width:calc(100% - var(--guide-width) - var(--safe)*3);transform:translateY(14px) scale(.985);transform-origin:left bottom}#channelInfo.show{transform:translateY(0) scale(1)}.info-logo{width:clamp(48px,7vw,136px);height:clamp(48px,7vw,136px);flex-shrink:0}.info-text{min-width:0;display:flex;flex-direction:column;gap:5px}.info-name{font-size:clamp(15px,1.9vw,38px);font-weight:650;line-height:1.18;overflow-wrap:anywhere}.info-number{font-size:clamp(25px,3.1vw,66px);font-weight:750;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.info-number small{font-size:.36em;letter-spacing:.12em;color:#c3cbd3;margin-right:7px;vertical-align:middle}.separator{align-self:stretch;width:1px;background:var(--line);flex-shrink:0}.brand-logo{width:clamp(42px,5.7vw,112px);height:clamp(42px,5.7vw,112px);flex-shrink:0}
+#guide{position:absolute;z-index:6;right:var(--safe);right:max(var(--safe),env(safe-area-inset-right));top:50%;width:var(--guide-width);padding:clamp(7px,.7vw,14px);transform:translate(18px,-50%) scale(.98);transform-origin:right center}#guide.show{transform:translate(0,-50%) scale(1)}.guide-heading{display:flex;align-items:center;justify-content:space-between;padding:7px 10px 10px;font-size:clamp(9px,.85vw,18px);letter-spacing:.16em;color:#c5cbd3;font-weight:600}.guide-heading span:last-child{letter-spacing:.07em;color:#fff}.guide-window{height:calc(var(--row)*5);overflow:hidden;position:relative;border-radius:12px}.guide-track{position:relative;transform:translateY(calc(-1 * var(--row)));will-change:transform}.guide-row{position:relative;width:100%;height:var(--row);display:flex;align-items:center;gap:clamp(6px,.8vw,16px);padding:5px 10px;background:transparent;border-radius:10px;text-align:left;opacity:.52;transition:background .22s,opacity .24s,transform .24s}.guide-row.near{opacity:.78}.guide-row.current{background:linear-gradient(105deg,rgba(175,223,250,.22),rgba(255,255,255,.12));box-shadow:inset 0 0 0 1px rgba(200,235,255,.22);opacity:1}.guide-row.current:before{content:"";position:absolute;left:0;top:20%;height:60%;width:3px;border-radius:4px;background:#bde8ff;box-shadow:0 0 10px #a9dff7}.guide-row:hover{background-color:rgba(255,255,255,.1);opacity:1}.guide-num{font-size:clamp(14px,1.45vw,30px);font-weight:700;font-variant-numeric:tabular-nums;min-width:2.4em;text-align:center}.guide-logo{width:calc(var(--row)*.66);height:calc(var(--row)*.66);flex-shrink:0;transition:transform .25s}.guide-row.current .guide-logo{transform:scale(1.07)}.guide-name{font-size:clamp(12px,1.15vw,24px);line-height:1.18;font-weight:500;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.guide-row.current .guide-name{font-weight:700}.guide-footer{font-size:clamp(9px,.8vw,16px);color:#c5cbd3;text-align:center;padding:8px 2px 3px;letter-spacing:.03em}
+#digits{position:absolute;z-index:8;right:var(--safe);top:3vh;padding:12px 22px;text-align:center;min-width:100px;transform:translateY(-8px)}#digits.show{transform:none}#digits .eyebrow{display:block;font-size:11px;letter-spacing:.18em;color:#c9d1d9}#digitValue{font-size:clamp(30px,4vw,72px);font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}
+#volumeHud{position:absolute;z-index:8;bottom:var(--bottom);left:50%;transform:translate(-50%,12px);padding:13px 17px;display:flex;align-items:center;gap:12px;width:350px;width:min(350px,84vw);max-width:84vw}#volumeHud.show{transform:translate(-50%,0)}#volumeIcon{width:24px;height:24px;flex-shrink:0}#volumeTrack{height:6px;background:rgba(255,255,255,.2);border-radius:20px;flex:1;overflow:hidden}#volumeFill{height:100%;width:70%;background:linear-gradient(90deg,#81c4e9,#f4fbff);border-radius:20px;transition:width .24s var(--ease)}#volumeValue{font-size:14px;font-weight:650;white-space:nowrap}.toast{position:absolute;z-index:9;top:5%;left:50%;transform:translate(-50%,-12px);padding:13px 19px;text-align:center;max-width:90%;font-size:clamp(14px,1.3vw,24px)}.toast.show{transform:translate(-50%,0)}
+#status{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-47%);text-align:center;max-width:88%;width:clamp(230px,32vw,620px);padding:clamp(20px,2.6vw,45px);display:flex;align-items:center;flex-direction:column;gap:12px}#status.show{transform:translate(-50%,-50%)}#statusLogo{width:clamp(56px,8vw,150px);height:clamp(56px,8vw,150px)}.spinner{width:29px;height:29px;border:2px solid rgba(255,255,255,.17);border-top-color:#bde8ff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#statusTitle{font-size:clamp(15px,1.6vw,28px);font-weight:650}#statusDetail{font-size:clamp(12px,1vw,20px);line-height:1.5;color:#c4cad3}#statusAction{background:#e8f5ff;color:#09131c;padding:10px 20px;border-radius:10px;font-weight:700;display:none}#status.actionable #statusAction{display:block}#status.actionable .spinner{display:none}#status.actionable.show{pointer-events:auto}
+#welcome{position:absolute;inset:0;z-index:20;display:flex;justify-content:center;align-items:center;padding:20px;background:rgba(0,0,0,.48);opacity:1;visibility:visible;transition:opacity .55s var(--ease),visibility 0s;touch-action:pan-y}#welcome.closed{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s var(--ease),visibility 0s .55s}.welcome-card{width:clamp(300px,53vw,850px);max-width:100%;max-height:94%;overflow:auto;padding:clamp(20px,3vw,52px);border-radius:26px;background:linear-gradient(155deg,rgba(24,29,36,.96),rgba(8,11,16,.92));border:1px solid rgba(255,255,255,.15);box-shadow:0 24px 100px rgba(0,0,0,.65);animation:welcomeIn .65s var(--ease) both;touch-action:pan-y}.welcome-header{display:flex;align-items:center;gap:15px;border-bottom:1px solid var(--line);padding-bottom:18px}.welcome-header img{width:clamp(44px,5vw,86px);height:clamp(44px,5vw,86px)}.welcome-header h1{font-size:clamp(20px,2.25vw,43px);margin:0;line-height:1.1;font-weight:720;letter-spacing:-.035em}.welcome-copy{font-size:clamp(14px,1.28vw,24px);line-height:1.65;color:#e5e9ef;margin:clamp(17px,2vw,32px) 0;text-align:center}.welcome-emblem{width:clamp(95px,15vw,250px);height:clamp(70px,12vh,160px);margin:0 auto 22px}.continue{display:block;width:100%;min-height:48px;padding:13px 20px;border-radius:13px;background:linear-gradient(110deg,#e0f2ff,#fff);color:#111c28;font-weight:750;font-size:clamp(16px,1.5vw,27px);transition:transform .22s,box-shadow .22s;box-shadow:0 5px 24px rgba(148,215,255,.15)}.continue:hover,.continue:focus{transform:translateY(-2px);box-shadow:0 0 0 3px rgba(180,229,255,.32),0 10px 30px rgba(148,215,255,.26);outline:0}.continue:active{transform:scale(.985)}@keyframes welcomeIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:720px) and (orientation:portrait){:root{--safe:4vw;--bottom:3vh;--guide-width:min(77vw,330px);--row:clamp(43px,7.1vh,66px)}#guide{top:8vh;transform:translate(12px,0) scale(.98)}#guide.show{transform:none}#channelInfo{max-width:92%;width:auto;gap:10px;padding:12px}.info-logo{width:52px;height:52px}.brand-logo{width:44px;height:44px}.info-name{font-size:16px}.info-number{font-size:29px}.welcome-card{width:100%;padding:22px}.welcome-copy{font-size:15px;line-height:1.55}.welcome-emblem{height:85px}#digits{top:1vh;right:4vw;z-index:10}#volumeHud{bottom:calc(var(--bottom) + 100px)}}
+@media(max-height:480px) and (orientation:landscape){:root{--row:clamp(30px,10vh,52px);--guide-width:clamp(185px,32vw,300px);--bottom:3vh}#guide{padding:5px}.guide-heading{padding:3px 6px 5px}.guide-footer{padding:4px 2px 1px}.guide-row{padding:3px 5px;gap:5px}.guide-name{font-size:11px}.guide-num{font-size:13px}.welcome-card{padding:13px 20px;width:70%;max-height:94%}.welcome-header{padding-bottom:8px}.welcome-header img{width:36px;height:36px}.welcome-header h1{font-size:20px}.welcome-copy{font-size:13px;line-height:1.4;margin:10px 0}.welcome-emblem{height:42px;margin-bottom:9px}.continue{min-height:37px;padding:8px;font-size:15px}#channelInfo{padding:8px;gap:7px}.info-logo,.brand-logo{width:40px;height:40px}.info-name{font-size:13px}.info-number{font-size:23px}#status{padding:12px;gap:5px}#statusLogo{width:40px;height:40px}.spinner{width:20px;height:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.spinner{animation-duration:1.4s!important}}
 </style>
 </head>
-
 <body>
-
-<video id="player" autoplay playsinline></video>
-
-<div id="audioLogo">
-  <img id="radioLogo">
-</div>
-
-<div id="infoBox">
-  <img id="infoLogo">
-  <div>
-    <div id="infoName"></div>
-    <div id="infoNumber"></div>
-  </div>
-  <img src="LOGOS/ICON.png">
-</div>
-
-<div id="channelList"></div>
-
-<div id="welcome">
-  <div id="welcomeBox">
-    <img src="LOGOS/ICON.png">
-    <h2>Tv Regional Magallanes</h2>
-    <p>
-      Canales Actualizados 29/07/2026<br><br>
-      Solicitudes de canales vía WhatsApp<br>
-      <b>+56 9 9446 1830</b>
-    </p>
-    <img src="LOGOS/ICON.png"><br>
-    <button onclick="document.getElementById('welcome').style.display='none'">
-      Continuar
-    </button>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-
+<main id="app" aria-label="TV Regional Magallanes">
+ <div id="stage"><div id="mediaHost"></div><img id="radioArt" alt=""></div>
+ <section id="status" class="overlay glass" role="status" aria-live="polite"><img id="statusLogo" alt=""><div class="spinner" aria-hidden="true"></div><div id="statusTitle"></div><div id="statusDetail"></div><button id="statusAction" type="button">Reintentar</button></section>
+ <section id="channelInfo" class="overlay glass" aria-label="Información del canal"><img id="infoLogo" class="info-logo" alt=""><div class="info-text"><div id="infoName" class="info-name"></div><div class="info-number"><small>CANAL</small><span id="infoNumber"></span></div></div><span class="separator" aria-hidden="true"></span><img class="brand-logo" src="LOGOS/ICON.png" alt="TV Regional Magallanes"></section>
+ <nav id="guide" class="overlay interactive glass" aria-label="Guía rápida de canales" aria-hidden="true" inert><div class="guide-heading"><span>CANALES</span><span id="guideType">TV</span></div><div class="guide-window"><div id="guideTrack" class="guide-track"></div></div><div class="guide-footer">↑ ↓ &nbsp; Cambiar canal</div></nav>
+ <div id="digits" class="overlay glass" aria-live="polite"><span class="eyebrow">CANAL</span><div id="digitValue"></div></div>
+ <div id="volumeHud" class="overlay glass" role="status"><svg id="volumeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path id="volumeWaves" d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg><div id="volumeTrack"><div id="volumeFill"></div></div><span id="volumeValue">70%</span></div>
+ <div id="toast" class="overlay glass toast" role="status"></div>
+ <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle"><div class="welcome-card"><header class="welcome-header"><img src="LOGOS/ICON.png" alt=""><h1 id="welcomeTitle">Tv Regional Magallanes</h1></header><p class="welcome-copy">Bienvenido a la nueva aplicación de Tv Regional Magallanes para dispositivos Android y Smartv, disfruta de una parrila completa de canales de libre acceso, colocando un énfasis en los canales nacionales de la Región De Magallanes, ante cualquier consulta o pedir agregar algún canal, avísenme a mi whatsapp +56 9 9446 1830</p><img class="welcome-emblem" src="LOGOS/ICON.png" alt="TV Regional Magallanes"><button id="continue" class="continue" type="button" autofocus>Continuar</button></div></div>
+</main>
 <script>
-const channels = [
-/* ===== TV ===== */
+(function(){
+'use strict';
+// ===== EDITAR CANALES AQUÍ =====
+var channels = [
 {n:1,name:"TV Regional Magallanes",url:"https://c4pit4nvodk4.github.io/TvRegionalMagallanes/MENU/Trailer2.webm",logo:"LOGOS/ICON.png",type:"video"},
 {n:2,name:"Pingüino Multimedia",url:"https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/pinguinotv/pinguinotv.smil/playlist.m3u8",logo:"LOGOS/PINGUINOMULTIMEDIA.png",type:"hls"},
 {n:3,name:"Polar Comunicaciones",url:"https://polartv.webredirect.org/memfs/319ac83c-e602-4e91-8104-2b5501380b5e.m3u8",logo:"LOGOS/POLARCOMUNICACIONES.png",type:"hls"},
@@ -178,114 +72,124 @@ const channels = [
 {n:29,name:"Bio Bio TV",url:"https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/bbtv/bbtv.smil/playlist.m3u8",logo:"https://cdn.m3u.cl/logo/421_Bio_Bio_TV.png",type:"hls"},
 {n:30,name:"TV+",url:"https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/tvmas/tvmas.smil/playlist.m3u8",logo:"https://cdn.m3u.cl/logo/458_TV_.png",type:"hls"},
 {n:31,name:"UCV TV",url:"https://unlimited2-cl-isp.dps.live/ucvtv2/ucvtv2.smil/playlist.m3u8",logo:"https://cdn.m3u.cl/logo/54_UCV.png",type:"hls"},
-
-/* ===== RADIOS ===== */
+// ===== RADIOS: numeración única a partir de 100 =====
 {n:100,name:"Radio Sur",url:"https://app0103.sonicpanelradio.com/8222/stream",logo:"LOGOS/RadioSur.png",type:"radio"},
-{n:100,name:"Radio Sur",url:"http://archi-us.digitalproserver.com/magallanes.aac",logo:"LOGOS/RADIOMAGALLANES.png",type:"radio"},
-{n:101,name:"Faraónica Natales",url:"https://179.9.164.55:1935/radio",logo:"LOGOS/FARAONICANATALES.png",type:"radio"},
-{n:102,name:"Radio Meridional",url:"https://sonic.nnw.cl/8028/stream",logo:"LOGOS/MERIDIONAL.png",type:"radio"},
-{n:103,name:"Patagonia Austral",url:"https://sonicpanel.globalstream.pro/8170/stream",logo:"LOGOS/PATAGONIAAUSTRAL.png",type:"radio"},
-{n:104,name:"Camelot FM",url:"https://sonicpanel.globalstream.pro/8032/stream",logo:"LOGOS/CamelotFM.png",type:"radio"},
-{n:105,name:"Stylo FM",url:"https://cdn.instream.audio/stream/stylojor",logo:"LOGOS/STYLOFM.png",type:"radio"},
-{n:106,name:"Nuevo Día FM",url:"https://streaming01.shockmedia.com.ar:10791",logo:"LOGOS/NuevoDiaFMpng.png",type:"radio"},
-{n:107,name:"Generación Retro",url:"https://sonic.streamingchilenos.com/9634/;",logo:"LOGOS/GENERACIONRETRO.png",type:"radio"},
-{n:108,name:"Natalíssima",url:"https://sonicpanel.globalstream.pro/8246/stream",logo:"LOGOS/NATALISSIMA.png",type:"radio"},
-{n:109,name:"Radio Cooperativa",url:"http://stream.cooperativa.cl/cooperativa_link.mp3",logo:"https://cdn.instant.audio/images/logos/emisora-cl/cooperativa.png",type:"radio"},
-{n:110,name:"Carnaval FM",url:"https://sonando-us.digitalproserver.com/carnaval_antofagasta.aac",logo:"https://cdn.instant.audio/images/logos/emisora-cl/carnaval-vina.png",type:"radio"},
-{n:111,name:"Radio Navarino TV",url:"https://sonic.portalfoxmix.club/8130/stream",logo:"LOGOS/RADIONAVARINO.png",type:"radio"},
-{n:112,name:"My Radio",url:"https://panelradio.online/proxy/myradio1/aac",logo:"https://myradio.cl/templates/yootheme/cache/88/logo-200px-889c1292.webp",type:"radio"},
-{n:113,name:"Sinfonía Tropical",url:"https://panelradio.online/proxy/sinfoniatropical/aac",logo:"https://sinfoniatropical.cl/templates/yootheme/cache/91/logo-150-918ef28d.webp",type:"radio"}
+{n:101,name:"Radio Magallanes",url:"http://archi-us.digitalproserver.com/magallanes.aac",logo:"LOGOS/RADIOMAGALLANES.png",type:"radio"},
+{n:102,name:"Faraónica Natales",url:"https://179.9.164.55:1935/radio",logo:"LOGOS/FARAONICANATALES.png",type:"radio"},
+{n:103,name:"Radio Meridional",url:"https://sonic.nnw.cl/8028/stream",logo:"LOGOS/MERIDIONAL.png",type:"radio"},
+{n:104,name:"Patagonia Austral",url:"https://sonicpanel.globalstream.pro/8170/stream",logo:"LOGOS/PATAGONIAAUSTRAL.png",type:"radio"},
+{n:105,name:"Camelot FM",url:"https://sonicpanel.globalstream.pro/8032/stream",logo:"LOGOS/CamelotFM.png",type:"radio"},
+{n:106,name:"Stylo FM",url:"https://cdn.instream.audio/stream/stylojor",logo:"LOGOS/STYLOFM.png",type:"radio"},
+{n:107,name:"Nuevo Día FM",url:"https://streaming01.shockmedia.com.ar:10791",logo:"LOGOS/NuevoDiaFMpng.png",type:"radio"},
+{n:108,name:"Generación Retro",url:"https://sonic.streamingchilenos.com/9634/;",logo:"LOGOS/GENERACIONRETRO.png",type:"radio"},
+{n:109,name:"Natalíssima",url:"https://sonicpanel.globalstream.pro/8246/stream",logo:"LOGOS/NATALISSIMA.png",type:"radio"},
+{n:110,name:"Radio Cooperativa",url:"http://stream.cooperativa.cl/cooperativa_link.mp3",logo:"https://cdn.instant.audio/images/logos/emisora-cl/cooperativa.png",type:"radio"},
+{n:111,name:"Carnaval FM",url:"https://sonando-us.digitalproserver.com/carnaval_antofagasta.aac",logo:"https://cdn.instant.audio/images/logos/emisora-cl/carnaval-vina.png",type:"radio"},
+{n:112,name:"Radio Navarino TV",url:"https://sonic.portalfoxmix.club/8130/stream",logo:"LOGOS/RADIONAVARINO.png",type:"radio"},
+{n:113,name:"My Radio",url:"https://panelradio.online/proxy/myradio1/aac",logo:"https://myradio.cl/templates/yootheme/cache/88/logo-200px-889c1292.webp",type:"radio"},
+{n:114,name:"Sinfonía Tropical",url:"https://panelradio.online/proxy/sinfoniatropical/aac",logo:"https://sinfoniatropical.cl/templates/yootheme/cache/91/logo-150-918ef28d.webp",type:"radio"}
 ];
-
-let current=0, hls;
-const video=document.getElementById("player");
-const audioLogo=document.getElementById("audioLogo");
-
-function loadChannel(i){
-  const c=channels[i]; current=i;
-  audioLogo.style.display="none";
-  video.style.display="block";
-  if(hls){hls.destroy();hls=null}
-
-  if(c.type==="radio"){
-    video.src=c.url;
-    audioLogo.style.display="flex";
-    document.getElementById("radioLogo").src=c.logo;
-  }else if(c.type==="hls" && Hls.isSupported()){
-    hls=new Hls(); hls.loadSource(c.url); hls.attachMedia(video);
-  }else video.src=c.url;
-
-  showInfo(c); renderList();
+var BRAND='LOGOS/ICON.png', OVERLAY_MS=3000, MAX_RETRIES=3, CONNECT_MS=12000;
+var $=function(id){return document.getElementById(id);};
+var app=$('app'), host=$('mediaHost'), art=$('radioArt'), guide=$('guide'), track=$('guideTrack'), info=$('channelInfo'), status=$('status'), welcome=$('welcome');
+var current=0, started=false, active=null, serial=0, retries=0, statusMode='', overlayTimer=0, volumeTimer=0, toastTimer=0, digitsTimer=0, cursorTimer=0, retryTimer=0, digitBuffer='', lastStep=0, gesture=null, lastTouch=0;
+var volume=.7, muted=false, nativeVolumeOnly=false;
+try{var saved=localStorage.getItem('trm-volume');if(saved!==null && isFinite(Number(saved)))volume=Math.max(0,Math.min(1,Number(saved)));muted=localStorage.getItem('trm-muted')==='1';}catch(e){}
+function wrap(i){return (i%channels.length+channels.length)%channels.length;}
+function format(n){return n<10?'0'+n:String(n);}
+function setLogo(el,src,alt){el.onerror=function(){el.onerror=null;if(src!==BRAND){el.src=BRAND;}};el.alt=alt||'';el.src=src;}
+function show(el,yes){el.classList.toggle('show',!!yes);}
+function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;show($('toast'),true);toastTimer=setTimeout(function(){show($('toast'),false);},2400);}
+function cursor(){app.classList.remove('idle');clearTimeout(cursorTimer);if(started)cursorTimer=setTimeout(function(){app.classList.add('idle');},3000);}
+function showOverlays(){if(!started)return;show(info,true);show(guide,true);guide.removeAttribute('inert');guide.setAttribute('aria-hidden','false');clearTimeout(overlayTimer);overlayTimer=setTimeout(hideOverlays,OVERLAY_MS);cursor();}
+function hideOverlays(){clearTimeout(overlayTimer);show(info,false);show(guide,false);guide.setAttribute('inert','');guide.setAttribute('aria-hidden','true');if(guide.contains(document.activeElement))document.activeElement.blur();}
+function refreshOverlayTimer(){if(guide.classList.contains('show'))showOverlays();}
+function updateInfo(){var ch=channels[current];setLogo($('infoLogo'),ch.logo,'');$('infoName').textContent=ch.name;$('infoNumber').textContent=format(ch.n);$('guideType').textContent=ch.type==='radio'?'RADIO':ch.type==='video'?'VIDEO':'TV';}
+function drawGuide(direction){
+ track.style.transition='none';track.innerHTML='';
+ for(var offset=-3;offset<=3;offset++){
+  var idx=wrap(current+offset), ch=channels[idx], row=document.createElement('button');row.type='button';row.className='guide-row'+(offset===0?' current':Math.abs(offset)===1?' near':'');row.setAttribute('data-index',idx);row.setAttribute('aria-label','Canal '+ch.n+', '+ch.name);row.tabIndex=-1;if(offset===0)row.setAttribute('aria-current','true');if(Math.abs(offset)===3)row.setAttribute('aria-hidden','true');
+  var n=document.createElement('span');n.className='guide-num';n.textContent=format(ch.n);var logo=document.createElement('img');logo.className='guide-logo';setLogo(logo,ch.logo,'');var name=document.createElement('span');name.className='guide-name';name.textContent=ch.name;row.appendChild(n);row.appendChild(logo);row.appendChild(name);track.appendChild(row);
+ }
+ var height=track.firstChild.offsetHeight, target=-height;
+ var motion=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ if(direction&&motion&&guide.classList.contains('show')){track.style.transform='translateY('+(target+direction*height)+'px)';void track.offsetHeight;track.style.transition='transform .30s cubic-bezier(.2,.75,.25,1)';}
+ track.style.transform='translateY('+target+'px)';
 }
-
-function showInfo(c){
-  infoLogo.src=c.logo;
-  infoName.textContent=c.name;
-  infoNumber.textContent="Canal "+c.n;
-  infoBox.style.opacity=1;
-  setTimeout(()=>infoBox.style.opacity=0,3000);
+function clearDigits(){clearTimeout(digitsTimer);digitBuffer='';show($('digits'),false);}
+function commitDigits(){if(!digitBuffer)return;var n=Number(digitBuffer);clearDigits();for(var i=0;i<channels.length;i++){if(channels[i].n===n){select(i,0);return;}}toast('Canal no disponible');}
+function addDigit(d){if(digitBuffer.length>=3)digitBuffer='';digitBuffer+=d;$('digitValue').textContent=digitBuffer;show($('digits'),true);refreshOverlayTimer();clearTimeout(digitsTimer);if(digitBuffer.length===3)commitDigits();else digitsTimer=setTimeout(commitDigits,1200);}
+function persistVolume(){try{localStorage.setItem('trm-volume',String(volume));localStorage.setItem('trm-muted',muted?'1':'0');}catch(e){}}
+function applyVolume(media){if(!media)return;try{media.volume=volume;media.muted=muted;nativeVolumeOnly=Math.abs(media.volume-volume)>.02;}catch(e){nativeVolumeOnly=true;}}
+function volumeHud(){clearTimeout(volumeTimer);var value=muted?0:Math.round(volume*100);$('volumeFill').style.width=value+'%';$('volumeValue').textContent=muted?'Silencio':value+'%';$('volumeWaves').setAttribute('d',value===0?'M15 9l6 6m0-6-6 6':'M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12');show($('volumeHud'),true);volumeTimer=setTimeout(function(){show($('volumeHud'),false);},3000);refreshOverlayTimer();}
+function changeVolume(delta){volume=Math.max(0,Math.min(1,Math.round((volume+delta)*100)/100));if(delta>0)muted=false;applyVolume(active&&active.media);persistVolume();if(nativeVolumeOnly&&!muted){toast('Utiliza el volumen de tu dispositivo');return;}volumeHud();}
+function toggleMute(){muted=!muted;applyVolume(active&&active.media);persistVolume();volumeHud();}
+function setStatus(mode,title,detail,action){statusMode=mode;setLogo($('statusLogo'),channels[current].logo,'');$('statusTitle').textContent=title;$('statusDetail').textContent=detail||'';$('statusAction').textContent=action||'Reintentar';status.classList.toggle('actionable',mode==='error'||mode==='blocked');show(status,true);}
+function hideStatus(){statusMode='';show(status,false);status.classList.remove('actionable');}
+function alive(s){return active===s && s.token===serial;}
+function clearWatch(s){if(s){clearTimeout(s.watch);s.watch=0;}}
+function dispose(){clearTimeout(retryTimer);var s=active;active=null;if(!s)return;clearWatch(s);if(s.hls){try{s.hls.destroy();}catch(e){}}if(s.media){try{s.media.pause();s.media.removeAttribute('src');s.media.load();}catch(e){}if(s.media.parentNode)s.media.parentNode.removeChild(s.media);} }
+function armWatch(s){clearWatch(s);s.watch=setTimeout(function(){if(alive(s)&&!s.blocked)fail(s,'La señal tardó demasiado en responder.');},CONNECT_MS);}
+function fail(s,reason,permanent){if(!alive(s)||s.failed)return;s.failed=true;clearWatch(s);var mixed=/^http:/i.test(channels[current].url)&&location.protocol==='https:';dispose();if(!permanent&&retries<MAX_RETRIES){retries++;setStatus('loading','Reconectando…','Intento '+retries+' de '+MAX_RETRIES);var token=serial;retryTimer=setTimeout(function(){if(token===serial)begin(token);},[1000,2300,4200][retries-1]);}else{setStatus('error','Señal temporalmente no disponible',(mixed?'La URL HTTP puede estar bloqueada por HTTPS. ':reason?reason+' ':'')+'Puedes cambiar de canal o intentar nuevamente.','Reintentar');}}
+function tryPlay(s){if(!alive(s)||s.failed)return;var p;try{p=s.media.play();}catch(e){fail(s,'No se pudo iniciar la reproducción.');return;}if(p&&typeof p.catch==='function')p.catch(function(e){if(!alive(s)||s.failed)return;if(e&&e.name==='NotAllowedError'){s.blocked=true;clearWatch(s);setStatus('blocked','Pulsa para reproducir','El navegador requiere una interacción para activar el audio.','Reproducir');}else if(e&&e.name==='AbortError'){/* La carga puede seguir en curso. */}else{fail(s,'No se pudo reproducir el formato o la señal.');}});}
+function retryPlayback(){if(statusMode==='blocked'&&active){active.blocked=false;setStatus('loading','Conectando con el canal…','');armWatch(active);tryPlay(active);return;}retries=0;serial++;dispose();begin(serial);}
+function begin(token){
+ if(token!==serial)return;var ch=channels[current], isRadio=ch.type==='radio';var media=document.createElement(isRadio?'audio':'video');media.preload='auto';media.autoplay=false;media.controls=false;media.loop=ch.type==='video';media.setAttribute('playsinline','');media.setAttribute('webkit-playsinline','');media.setAttribute('disablepictureinpicture','');media.setAttribute('disableremoteplayback','');media.setAttribute('aria-label',ch.name);host.appendChild(media);applyVolume(media);
+ var s={token:token,media:media,hls:null,watch:0,failed:false,blocked:false,hasPlayed:false};active=s;
+ media.addEventListener('playing',function(){if(!alive(s))return;s.hasPlayed=true;s.blocked=false;clearWatch(s);hideStatus();});
+ media.addEventListener('timeupdate',function(){if(!alive(s)||media.paused||media.readyState<3)return;if(statusMode==='loading'&&s.hasPlayed){clearWatch(s);hideStatus();}});
+ function buffering(){if(!alive(s)||s.blocked||s.failed)return;if(statusMode!=='loading'){setStatus('loading',s.hasPlayed?'Recuperando señal…':'Conectando con el canal…','');}if(!s.watch){armWatch(s);}}
+ media.addEventListener('waiting',buffering);media.addEventListener('stalled',buffering);
+ media.addEventListener('error',function(){if(alive(s))fail(s,media.error&&media.error.code===4?'Formato o fuente no compatible.':'Error de conexión con la señal.');});
+ media.addEventListener('ended',function(){if(alive(s)&&ch.type!=='video')fail(s,'La transmisión se interrumpió.');});
+ setStatus('loading','Conectando con el canal…',ch.name);armWatch(s);
+ if(ch.type==='hls'){
+  var nativeHls=!!(media.canPlayType('application/vnd.apple.mpegurl')||media.canPlayType('application/x-mpegURL'));
+  var hasHls=window.Hls&&typeof window.Hls.isSupported==='function'&&window.Hls.isSupported();
+  if(nativeHls&&(!hasHls||retries===0)){media.src=ch.url;tryPlay(s);}
+  else if(hasHls){try{var hls=new window.Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:15,maxBufferLength:20,maxMaxBufferLength:45});s.hls=hls;hls.on(window.Hls.Events.MEDIA_ATTACHED,function(){if(alive(s))hls.loadSource(ch.url);});hls.on(window.Hls.Events.MANIFEST_PARSED,function(){if(alive(s))tryPlay(s);});hls.on(window.Hls.Events.ERROR,function(_,data){if(alive(s)&&data.fatal)fail(s,'No se pudo conectar a la transmisión HLS.');});hls.attachMedia(media);}catch(e){fail(s,'Error al inicializar HLS.');}}
+  else{fail(s,'Este navegador no admite HLS o no pudo cargar HLS.js.',true);}
+ }else{media.src=ch.url;tryPlay(s);}
 }
-
-function renderList(){
-  channelList.innerHTML="";
-  for(let i=-2;i<=2;i++){
-    const idx=current+i;
-    if(channels[idx]){
-      const d=document.createElement("div");
-      d.className="channelItem"+(i===0?" active":"");
-      d.innerHTML=`<img src="${channels[idx].logo}"><div>${channels[idx].n} - ${channels[idx].name}</div>`;
-      channelList.appendChild(d);
-    }
-  }
-}
-
-/* CONTROLES */
-document.addEventListener("keydown",e=>{
-  if(e.key==="ArrowUp") loadChannel((current-1+channels.length)%channels.length);
-  if(e.key==="ArrowDown") loadChannel((current+1)%channels.length);
-});
-
-let ty=0;
-document.addEventListener("touchstart",e=>ty=e.touches[0].clientY);
-document.addEventListener("touchend",e=>{
-  let dy=e.changedTouches[0].clientY-ty;
-  if(dy>50) loadChannel((current+1)%channels.length);
-  if(dy<-50) loadChannel((current-1+channels.length)%channels.length);
-});
-
-loadChannel(0);
-
-/* ===== CLICK / TAP SUPERIOR - INFERIOR ===== */
-document.addEventListener("click", e => {
-  const h = window.innerHeight;
-  const y = e.clientY;
-
-  // PARTE SUPERIOR → AVANZA CANAL
-  if (y < h / 2) {
-    loadChannel((current + 1) % channels.length);
-  }
-  // PARTE INFERIOR → RETROCEDE CANAL
-  else {
-    loadChannel((current - 1 + channels.length) % channels.length);
-  }
-});
-
-/* PREVIENE DOBLE DISPARO EN MÓVILES */
-document.addEventListener("touchend", e => {
-  const h = window.innerHeight;
-  const y = e.changedTouches[0].clientY;
-
-  // PARTE SUPERIOR → AVANZA CANAL
-  if (y < h / 2) {
-    loadChannel((current + 1) % channels.length);
-  }
-  // PARTE INFERIOR → RETROCEDE CANAL
-  else {
-    loadChannel((current - 1 + channels.length) % channels.length);
-  }
-});
+function select(i,direction){if(!started)return;i=wrap(i);clearDigits();if(i===current&&active){updateInfo();showOverlays();return;}serial++;dispose();current=i;retries=0;var ch=channels[current];if(ch.type==='radio'){setLogo(art,ch.logo,ch.name);art.classList.add('visible');}else{art.classList.remove('visible');art.removeAttribute('src');art.alt='';}updateInfo();drawGuide(direction);showOverlays();begin(serial);}
+function step(delta){var now=Date.now();if(now-lastStep<130)return;lastStep=now;select(current+delta,delta);}
+function fullscreen(){try{var doc=document, el=app, activeFull=doc.fullscreenElement||doc.webkitFullscreenElement||doc.msFullscreenElement;var fn=activeFull?(doc.exitFullscreen||doc.webkitExitFullscreen||doc.msExitFullscreen):(el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen);if(fn){var p=fn.call(activeFull?doc:el);if(p&&p.catch)p.catch(function(){});}}catch(e){}}
+function start(){if(started)return;started=true;welcome.classList.add('closed');welcome.setAttribute('aria-hidden','true');welcome.setAttribute('inert','');$('continue').blur();select(0,0);if(!(document.fullscreenElement||document.webkitFullscreenElement))fullscreen();cursor();}
+$('continue').addEventListener('click',start);$('statusAction').addEventListener('click',retryPlayback);
+track.addEventListener('click',function(e){var row=e.target;while(row&&row!==track&&!row.hasAttribute('data-index'))row=row.parentNode;if(row&&row!==track){select(Number(row.getAttribute('data-index')),0);}});
+function keydown(e){var key=e.key||'', code=e.keyCode||e.which||0;var enter=key==='Enter'||key==='OK'||code===13;var back=key==='Escape'||key==='Backspace'||key==='BrowserBack'||key==='GoBack'||code===27||code===10009||code===461;var used=true;
+ if(!started){if(enter){e.preventDefault();start();}return;}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;cursor();
+ if(enter){if(!e.repeat){if(digitBuffer)commitDigits();else if(statusMode==='error'||statusMode==='blocked')retryPlayback();else showOverlays();}}
+ else if(back){clearDigits();hideOverlays();show($('volumeHud'),false);}
+ else if(key==='ArrowUp'||key==='ChannelUp'||key==='PageUp'||code===38||code===427||code===33){step(1);}
+ else if(key==='ArrowDown'||key==='ChannelDown'||key==='PageDown'||code===40||code===428||code===34){step(-1);}
+ else if(/^[0-9]$/.test(key)||code>=48&&code<=57||code>=96&&code<=105){if(!e.repeat)addDigit(/^[0-9]$/.test(key)?key:String(code>=96?code-96:code-48));}
+ else if(key==='+'||key==='Add'||e.code==='NumpadAdd'||key==='='||key==='AudioVolumeUp'||code===447||code===107){changeVolume(.05);}
+ else if(key==='-'||key==='Subtract'||e.code==='NumpadSubtract'||key==='AudioVolumeDown'||code===448||code===109){changeVolume(-.05);}
+ else if(key.toLowerCase()==='m'||key==='AudioVolumeMute'||code===449){if(!e.repeat)toggleMute();}
+ else if(key.toLowerCase()==='f'){if(!e.repeat)fullscreen();}
+ else if(key==='Info'||code===457){showOverlays();}
+ else{used=false;}
+ if(used){e.preventDefault();e.stopPropagation();refreshOverlayTimer();}}
+window.addEventListener('keydown',keydown,true);
+function isControl(el){while(el&&el!==app){if(el.tagName==='BUTTON'||el===welcome||el===guide||el===status&&status.classList.contains('actionable'))return true;el=el.parentNode;}return false;}
+function screenAction(y){var rect=app.getBoundingClientRect(), ratio=(y-rect.top)/rect.height;if(ratio<.3)step(1);else if(ratio>.7)step(-1);else if(guide.classList.contains('show'))hideOverlays();else showOverlays();}
+function gestureStart(x,y,target){if(!started||isControl(target))return;gesture={x:x,y:y};}
+function gestureEnd(x,y){if(!gesture)return;var dx=x-gesture.x,dy=y-gesture.y;gesture=null;var threshold=Math.max(28,Math.min(65,app.clientHeight*.075));if(Math.abs(dy)>threshold&&Math.abs(dy)>Math.abs(dx)*1.2)step(dy<0?1:-1);else if(Math.abs(dx)<15&&Math.abs(dy)<15)screenAction(y);}
+app.addEventListener('touchstart',function(e){if(e.touches.length!==1){gesture=null;return;}var t=e.touches[0];gestureStart(t.clientX,t.clientY,e.target);},{passive:true});
+app.addEventListener('touchend',function(e){if(!gesture||!e.changedTouches.length)return;var t=e.changedTouches[0];lastTouch=Date.now();if(e.cancelable)e.preventDefault();gestureEnd(t.clientX,t.clientY);},{passive:false});
+app.addEventListener('touchcancel',function(){gesture=null;});
+app.addEventListener('click',function(e){if(!started||Date.now()-lastTouch<650||isControl(e.target))return;/* PC: clic central alterna los menús; las zonas superior e inferior también sintonizan. */screenAction(e.clientY);});
+window.addEventListener('mousemove',function(){cursor();});window.addEventListener('resize',function(){if(started)drawGuide(0);});
+window.addEventListener('online',function(){if(started&&statusMode==='error')retryPlayback();});
+window.addEventListener('pagehide',function(e){if(!e.persisted){serial++;dispose();}});
+// En aplicaciones Tizen empaquetadas, registrar teclas opcionales si la API y permisos existen.
+try{if(window.tizen&&window.tizen.tvinputdevice){var tvinput=window.tizen.tvinputdevice;['ChannelUp','ChannelDown','0','1','2','3','4','5','6','7','8','9','Info'].forEach(function(k){try{tvinput.registerKey(k);}catch(e){}});}}catch(e){}
+// Evitar iconos rotos si aún no se han copiado los recursos de LOGOS.
+var brands=document.querySelectorAll('img[src="LOGOS/ICON.png"]');for(var b=0;b<brands.length;b++){brands[b].onerror=function(){this.onerror=null;};}
+try{$('continue').focus();}catch(e){}
+})();
 </script>
-
-
 </body>
 </html>
